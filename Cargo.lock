@@ -1712,6 +1712,7 @@ dependencies = [
 [[package]]
 name = "p2000-model"
 version = "0.1.0"
+source = "git+https://github.com/phendriksnl/p2000#a8bdc5b1507fdb136986dd8c162dcf0d6938d78e"
 dependencies = [
  "serde",
  "serde_json",
