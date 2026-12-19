@@ -1,0 +1,9 @@
+# Instellingen ledblok (zie `ledblok dienst --help`). Kopie op de CoreMP135: /etc/default/ledblok
+TZ=Europe/Amsterdam
+LEDBLOK_MAC=58:FA:EB:68:17:2B
+# Blokjes van links naar rechts: naam=host:poort (TCP-check elke 30 s)
+LEDBLOK_SERVERS=bee=10.10.30.10:8006,slachtedyk=10.10.10.12:8006,hetzner=10.10.10.10:8006,ha=10.10.30.100:80,surrealdb=10.10.30.118:8000,pbs=10.10.30.9:8007
+# P2000-meldingen uit deze gemeente(n) als lichtkrant
+LEDBLOK_GEMEENTEN=Súdwest-Fryslân
+LEDBLOK_HELDERHEID=20
+RUST_LOG=ledblok=info

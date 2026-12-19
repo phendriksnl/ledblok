@@ -1,0 +1,17 @@
+[Unit]
+Description=Ledblok: BLE-pixeldisplay (32x32) in het rack: status, lichtkrant, bediening via HA (docs/LEDBLOK.md)
+After=bluetooth.service zenohd.service network-online.target
+Wants=bluetooth.service zenohd.service
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/ledblok
+ExecStart=/usr/local/bin/ledblok dienst
+Restart=always
+RestartSec=10
+MemoryMax=48M
+# Lage prioriteit: de P2000-decoder gaat voor
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
