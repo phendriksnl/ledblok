@@ -1,9 +1,9 @@
 # Ledblok: pixeldisplay in het rack
 
-Het ledblok van de Action is een **iPixel Color-pixeldisplay van 32×32** (BLE-naam `LED_BLE_EB68172B`,
-MAC `58:FA:EB:68:17:2B`, apparaattype `0x81`). Het hangt in het serverrack en wordt via Bluetooth aangestuurd vanaf de
+Het ledblok van de Action is een **iPixel Color-pixeldisplay van 32×32** (BLE-naam `LED_BLE_…`,
+apparaattype `0x81`; MAC in `LEDBLOK_MAC`). Het hangt in het serverrack en wordt via Bluetooth aangestuurd vanaf de
 CoreMP135 (adapter `hci0`, TP-Link UB500). **Eigen voeding** voor het blok: aan de USB-hub van de CoreMP135 trok
-het samen met de RTL-SDR te veel stroom (hub-resets, zie `docs/WEBSDR.md` in de homelab-repo). Programma: deze repo (Rust), dienst `ledblok` op de CoreMP135.
+het samen met de RTL-SDR te veel stroom (hub-resets). Programma: deze repo (Rust), dienst `ledblok` op de CoreMP135.
 
 ## Wat het toont
 
@@ -15,15 +15,15 @@ wo  4/11     datum
 100%   42W   UPS: accu en vermogen (oranje = op accu)
 ▬▬▬▬▬▬▬▬     accubalk
 ```
-De blokjes van links naar rechts: **bee**, **slachtedyk**, **hetzner**, **ha**, **surrealdb**, **pbs** (TCP-check elke
-30 s op de Proxmox-poort 8006, HA :80, SurrealDB :8000 en PBS :8007; instelbaar met `LEDBLOK_SERVERS`, max. 6).
+De blokjes van links naar rechts: de servers uit `LEDBLOK_SERVERS` (`naam=host:poort`, max. 6; TCP-check elke 30 s,
+bijv. Proxmox :8006, HA :80, SurrealDB :8000, PBS :8007). Zonder `LEDBLOK_SERVERS` geen blokjes.
 
 **Lichtkrant** (gekleurde kop + schuivende tekst) bij:
 | Gebeurtenis | Kop | Hoe lang |
 |---|---|---|
 | server wordt onbereikbaar | rood `!!` | 1 min |
 | UPS gaat op accu / stroom terug | oranje / groen `UPS` | 2 min / 20 s |
-| P2000-melding in Súdwest-Fryslân (`LEDBLOK_GEMEENTEN`) | `BRW` rood, `AMBU` geel, `POL` blauw | 3 min (prio 1) / 1,5 min |
+| P2000-melding in een ingestelde gemeente (`LEDBLOK_GEMEENTEN`) | `BRW` rood, `AMBU` geel, `POL` blauw | 3 min (prio 1) / 1,5 min |
 | eigen tekst vanuit HA | – | 2 min |
 
 P2000 komt uit `p2000/verrijkt` (zie [p2000: docs/P2000-WEB.md](https://github.com/phendriksnl/p2000/blob/main/docs/P2000-WEB.md));
@@ -38,10 +38,10 @@ UPS uit `ups/*/status` van de decoder ([p2000: docs/DECODER.md](https://github.c
 - `binary_sensor.ledblok_rack_verbonden`.
 
 **Scripts** (aantikken in de app, of als scène in Google): `script.ledblok_status`, `script.ledblok_klok`,
-`script.ledblok_dimmen` (5 %), `script.ledblok_fel` (60 %); kopie in `ha/script-ledblok.yaml` in de homelab-repo.
+`script.ledblok_dimmen` (5 %), `script.ledblok_fel` (60 %); staan in de eigen HA-configuratie (niet in deze repo).
 **Dashboard** "Thuis" → view **Systeem** → sectie "Ledblok (rack)".
 
-**Google Assistant** (koppeling beschreven in de homelab-repo, `docs/GOOGLE-ASSISTANT.md`):
+**Google Assistant** (koppeling via de eigen HA-configuratie, niet in deze repo):
 - "Hey Google, zet het ledblok uit / aan", "zet het ledblok op 30 procent" (ook: ledscherm, rackscherm, serverscherm);
 - "Hey Google, activeer Ledblok klok / Ledblok status / Ledblok dimmen / Ledblok fel".
 Eigen tekst kan niet via Google (Google kent geen tekstvelden); dat gaat via de app of een HA-automatisering.
@@ -64,7 +64,7 @@ systemctl start ledblok
 
 ## Brug naar HA (ingesteld 2026-11-04)
 
-De Mosquitto-brug in HA laat de ledblok-topics door (getest: helderheid en tekst vanuit HA komen aan). Kopie in `deploy/ha-mosquitto-bridge.conf` in de homelab-repo;
+De Mosquitto-brug in HA laat de ledblok-topics door (getest: helderheid en tekst vanuit HA komen aan). Kopie in de eigen HA-configuratie (niet in deze repo);
 op HA in `/share/mosquitto/bridge-coremp135.conf` (back-up van daarvoor: `.vorig`), daarna Mosquitto-add-on herstart:
 ```
 topic ledblok/staat in 0
@@ -92,8 +92,8 @@ Bron: reverse engineering door [pypixelcolor](https://github.com/lucagoc/pypixel
 source ~/.cargo/env; export PATH="$HOME/.local/zig/bin:$PATH" CARGO_ZIGBUILD_ZIG_PATH="$HOME/.local/zig/bin/zig"
 cargo test -p ledblok                     # protocol + voorbeeldplaatjes in target/ledblok-*.png
 cargo zigbuild --release -p ledblok --target armv7-unknown-linux-musleabihf
-scp target/armv7-unknown-linux-musleabihf/release/ledblok root@10.10.30.144:/usr/local/bin/ledblok
-ssh root@10.10.30.144 systemctl restart ledblok
+scp target/armv7-unknown-linux-musleabihf/release/ledblok root@<coremp135>:/usr/local/bin/ledblok
+ssh root@<coremp135> systemctl restart ledblok
 ```
 Op het apparaat: `/etc/systemd/system/ledblok.service` (bron [`deploy/ledblok.service`](../deploy/ledblok.service)),
 `/etc/default/ledblok` (bron [`deploy/ledblok.default`](../deploy/ledblok.default)), logs `journalctl -u ledblok -f`.

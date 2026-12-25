@@ -191,11 +191,11 @@ mod tests {
     fn voorbeelden() {
         let nu = chrono::NaiveDate::from_ymd_opt(2026, 11, 4).unwrap().and_hms_opt(8, 37, 0).unwrap();
         let servers: Vec<(String, Option<bool>)> =
-            ["bee", "slachtedyk", "hetzner", "ha", "db", "pbs"].iter().enumerate().map(|(i, n)| (n.to_string(), Some(i != 2))).collect();
+            ["pve1", "pve2", "vps", "ha", "db", "pbs"].iter().enumerate().map(|(i, n)| (n.to_string(), Some(i != 2))).collect();
         let s = status(nu, &servers, Some(&Ups { accu: Some(100.0), watt: Some(42.0), op_accu: false }), true);
         let doel = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
         std::fs::write(doel.join("ledblok-status.png"), s.vergroot(10).png()).unwrap();
-        let k = lichtkrant(32, 32, "P1", ROOD, "Brand woning Sneek", discipline_kleur("brandweer"), 2);
+        let k = lichtkrant(32, 32, "P1", ROOD, "Brand woning Voorbeeldstad", discipline_kleur("brandweer"), 2);
         assert!(k.len() > 50);
         std::fs::write(doel.join("ledblok-krant.png"), k[12].vergroot(10).png()).unwrap();
         assert!(gif(&k, 5).len() < 60_000, "{}", gif(&k, 5).len());

@@ -22,9 +22,9 @@ use beeld::{Beeld, Ups};
 #[derive(Parser)]
 #[command(version, about)]
 struct Args {
-    /// MAC-adres van het blok (BLE-naam LED_BLE_…).
-    #[arg(long, env = "LEDBLOK_MAC", default_value = "58:FA:EB:68:17:2B")]
-    mac: String,
+    /// MAC-adres van het blok (BLE-naam LED_BLE_…). Zonder: `LEDBLOK_MAC` uit /etc/default/ledblok.
+    #[arg(long, env = "LEDBLOK_MAC")]
+    mac: Option<String>,
     #[arg(long, env = "LEDBLOK_ADAPTER", default_value = "hci0")]
     adapter: String,
     #[command(subcommand)]
@@ -63,11 +63,10 @@ struct Dienst {
         long,
         env = "LEDBLOK_SERVERS",
         value_delimiter = ',',
-        default_value = "bee=10.10.30.10:8006,slachtedyk=10.10.10.12:8006,hetzner=10.10.10.10:8006,ha=10.10.30.100:80,surrealdb=10.10.30.118:8000,pbs=10.10.30.9:8007"
     )]
     servers: Vec<String>,
     /// P2000-meldingen uit deze gemeenten tonen (komma-gescheiden, zoals PDOK ze noemt).
-    #[arg(long, env = "LEDBLOK_GEMEENTEN", value_delimiter = ',', default_value = "Súdwest-Fryslân")]
+    #[arg(long, env = "LEDBLOK_GEMEENTEN", value_delimiter = ',')]
     gemeenten: Vec<String>,
     /// Helderheid bij de start (0–100); later via HA.
     #[arg(long, env = "LEDBLOK_HELDERHEID", default_value_t = 20)]
@@ -85,10 +84,14 @@ async fn main() -> Result<()> {
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
     let a = Args::parse();
+    let mac = match a.mac {
+        Some(m) => m,
+        None => mac_uit_default().ok_or_else(|| anyhow::anyhow!("geen MAC: geef --mac of zet LEDBLOK_MAC (ook in /etc/default/ledblok)"))?,
+    };
     if let Cmd::Dienst(d) = a.cmd {
-        return dienst(&a.adapter, &a.mac, d).await;
+        return dienst(&a.adapter, &mac, d).await;
     }
-    let mut blok = ble::Blok::verbind(&a.adapter, &a.mac).await?;
+    let mut blok = ble::Blok::verbind(&a.adapter, &mac).await?;
     match a.cmd {
         Cmd::Info => println!("{}×{} pixels, info: {}", blok.grootte.0, blok.grootte.1, ble::hex(&blok.info)),
         Cmd::Aan => blok.stuur(&protocol::aan(true)).await?,
@@ -109,6 +112,15 @@ async fn main() -> Result<()> {
     }
     blok.verbreek().await;
     Ok(())
+}
+
+/// `LEDBLOK_MAC` uit /etc/default/ledblok, zodat de opdrachtregel op het apparaat zonder --mac werkt.
+fn mac_uit_default() -> Option<String> {
+    let tekst = std::fs::read_to_string("/etc/default/ledblok").ok()?;
+    tekst.lines().find_map(|l| {
+        let w = l.trim().strip_prefix("LEDBLOK_MAC=")?.trim().trim_matches(|c| c == '"' || c == '\'');
+        (!w.is_empty()).then(|| w.to_string())
+    })
 }
 
 fn klok(stijl: u8) -> Vec<u8> {

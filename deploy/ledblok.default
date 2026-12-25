@@ -1,9 +1,10 @@
 # Instellingen ledblok (zie `ledblok dienst --help`). Kopie op de CoreMP135: /etc/default/ledblok
 TZ=Europe/Amsterdam
-LEDBLOK_MAC=58:FA:EB:68:17:2B
+# MAC-adres van het blok (bluetoothctl scan on: LED_BLE_…)
+LEDBLOK_MAC=00:00:00:00:00:00
 # Blokjes van links naar rechts: naam=host:poort (TCP-check elke 30 s)
-LEDBLOK_SERVERS=bee=10.10.30.10:8006,slachtedyk=10.10.10.12:8006,hetzner=10.10.10.10:8006,ha=10.10.30.100:80,surrealdb=10.10.30.118:8000,pbs=10.10.30.9:8007
+LEDBLOK_SERVERS=pve1=192.0.2.11:8006,pve2=192.0.2.12:8006,vps=203.0.113.10:8006,ha=192.0.2.30:80,surrealdb=192.0.2.20:8000,pbs=192.0.2.9:8007
 # P2000-meldingen uit deze gemeente(n) als lichtkrant
-LEDBLOK_GEMEENTEN=Súdwest-Fryslân
+LEDBLOK_GEMEENTEN=Voorbeeldgemeente
 LEDBLOK_HELDERHEID=20
 RUST_LOG=ledblok=info
